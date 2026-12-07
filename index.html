@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Météo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="recherche">
+        <input
+          id="champ"
+          placeholder="🔍 Rechercher une ville"
+          aria-label="Ville"
+        />
+        <button id="btnAjouter">Ajouter</button>
+      </div>
+      <div class="outils">
+        <button id="btnPosition" title="Utiliser ma position">
+          📍 Ma position
+        </button>
+        <button id="btnUnite" title="Changer d'unité">°C</button>
+      </div>
+      <div id="villes"></div>
+      <p id="message"></p>
+      <div id="alerte"></div>
+      <header class="entete">
+        <h1>📍 <span id="nom">Météo</span></h1>
+        <div class="principal">
+          <div id="temp">--°</div>
+          <div class="etat">
+            <div id="icone">🌤️</div>
+            <p id="desc">Ajoutez une ville</p>
+          </div>
+        </div>
+        <p id="minmax"></p>
+        <p id="maj"></p>
+      </header>
+      <section class="bloc">
+        <h2>🕒 PRÉVISIONS HORAIRES</h2>
+        <div id="horaires"></div>
+      </section>
+      <section class="bloc">
+        <h2>📈 TEMPÉRATURE SUR 24 H</h2>
+        <div id="graphique"></div>
+      </section>
+
+      <!-- Prévisions sur 7 jours -->
+      <section class="bloc">
+        <h2>📅 PRÉVISIONS SUR 7 JOURS</h2>
+        <div id="jours"></div>
+      </section>
+
+      <!-- Petites cartes d'informations -->
+      <section class="grille">
+        <div class="tuile">
+          <h2>☀️ Indice UV</h2>
+          <p id="uvSous"></p>
+          <div class="bas">
+            <strong id="uvValeur">--</strong>
+            <div class="uvbarre"><span id="uvCurseur"></span></div>
+          </div>
+        </div>
+        <div class="tuile">
+          <h2>💧 Humidité</h2>
+          <p id="humSous"></p>
+          <div class="bas">
+            <strong id="humValeur">--</strong>
+            <div class="hbarre"><span id="humBarre"></span></div>
+          </div>
+        </div>
+        <div class="tuile">
+          <h2>💨 Vent</h2>
+          <p id="ventSous"></p>
+          <div class="milieu" id="boussole"></div>
+        </div>
+        <div class="tuile">
+          <h2>🌡️ Point de rosée</h2>
+          <p id="roseeSous"></p>
+          <div class="bas"><strong id="roseeValeur">--</strong></div>
+        </div>
+        <div class="tuile">
+          <h2>⏲️ Pression</h2>
+          <p id="pressionSous"></p>
+          <div class="milieu" id="jauge"></div>
+        </div>
+        <div class="tuile">
+          <h2>👁️ Visibilité</h2>
+          <p id="visiSous"></p>
+          <div class="bas"><strong id="visiValeur">--</strong></div>
+        </div>
+        <div class="tuile">
+          <h2>🌫️ Qualité de l'air</h2>
+          <p id="airSous"></p>
+          <div class="bas">
+            <strong id="airValeur">--</strong>
+            <div class="hbarre"><span id="airBarre"></span></div>
+          </div>
+        </div>
+        <div class="tuile">
+          <h2>🌧️ Précipitations</h2>
+          <p id="pluieSous"></p>
+          <div class="bas"><strong id="pluieValeur">--</strong></div>
+        </div>
+        <div class="tuile large">
+          <h2>🌅 Soleil</h2>
+          <div class="lever-coucher">
+            <div>Lever<strong id="lever">--</strong></div>
+            <div>Coucher<strong id="coucher">--</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="particules"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
