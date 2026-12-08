@@ -1,3 +1,4 @@
+// Codes météo
 const METEO = {
   0: ["soleil", "☀️", "Ciel dégagé"],
   1: ["soleil", "🌤️", "Plutôt dégagé"],
@@ -21,6 +22,8 @@ const METEO = {
   96: ["orage", "⛈️", "Orage"],
   99: ["orage", "⛈️", "Orage"],
 };
+
+// Thèmes disponibles
 const THEMES = [
   "soleil",
   "nuit",
@@ -30,6 +33,8 @@ const THEMES = [
   "neige",
   "brouillard",
 ];
+
+// Villes sauvegardées
 let villes = [];
 try {
   villes = JSON.parse(localStorage.getItem("villes") || "[]");
@@ -37,14 +42,20 @@ try {
 } catch (erreur) {
   villes = [];
 }
+
+// Variables globales
 let courante = 0,
   donnees = null,
   fahrenheit = false,
   air = null,
   derniereMaj = "";
+
+// Sélection HTML
 function $(id) {
   return document.getElementById(id);
 }
+
+// Identifiants requis
 const IDS_NECESSAIRES = [
   "airBarre",
   "airSous",
@@ -85,6 +96,8 @@ const IDS_NECESSAIRES = [
   "visiSous",
   "visiValeur",
 ];
+
+// Vérification HTML
 const manquants = IDS_NECESSAIRES.filter((id) => !$(id));
 if (manquants.length) {
   const bandeau = document.createElement("div");
@@ -95,21 +108,33 @@ if (manquants.length) {
     manquants.join(", ");
   document.body.prepend(bandeau);
 }
+
+// Récupération thème
 function getTheme(code) {
   return METEO[code]?.[0] || "nuages";
 }
+
+// Récupération icône
 function getIcone(code) {
   return METEO[code]?.[1] || "☁️";
 }
+
+// Description météo
 function getTexte(code) {
   return METEO[code]?.[2] || "Variable";
 }
+
+// Conversion température
 function temperature(celsius) {
   return Math.round(fahrenheit ? (celsius * 9) / 5 + 32 : celsius) + "°";
 }
+
+// Format décimal
 function virgule(nombre, decimales) {
   return Number(nombre).toFixed(decimales).replace(".", ",");
 }
+
+// Sauvegarde villes
 function sauvegarder() {
   try {
     localStorage.setItem("villes", JSON.stringify(villes));
@@ -117,6 +142,8 @@ function sauvegarder() {
     console.error(erreur);
   }
 }
+
+// Affichage météo
 function afficherMeteo() {
   if (!donnees || !villes[courante]) return;
   const actuel = donnees.current,
@@ -160,6 +187,8 @@ function afficherMeteo() {
   afficherJours();
   changerFond(theme);
 }
+
+// Indice UV
 function tuileUV(actuel) {
   const uv = Math.round(actuel.uv_index);
   let niveau;
@@ -176,6 +205,8 @@ function tuileUV(actuel) {
   if (position > 94) position = 94;
   $("uvCurseur").style.left = position + "%";
 }
+
+// Taux humidité
 function tuileHumidite(actuel) {
   const humidite = actuel.relative_humidity_2m;
   let texte;
@@ -187,6 +218,8 @@ function tuileHumidite(actuel) {
   $("humValeur").textContent = humidite + " %";
   $("humBarre").style.width = humidite + "%";
 }
+
+// Vitesse vent
 function tuileVent(actuel) {
   const vitesse = Math.round(actuel.wind_speed_10m);
   let texte;
@@ -197,6 +230,8 @@ function tuileVent(actuel) {
   $("ventSous").textContent = texte;
   dessinerBoussole(actuel.wind_direction_10m, vitesse);
 }
+
+// Point rosée
 function tuileRosee(actuel) {
   const rosee = actuel.dew_point_2m;
   let texte;
@@ -207,6 +242,8 @@ function tuileRosee(actuel) {
   $("roseeSous").textContent = texte;
   $("roseeValeur").textContent = temperature(rosee);
 }
+
+// Pression atmosphérique
 function tuilePression(actuel) {
   const pressions = donnees.hourly.pressure_msl;
   const maintenant = donnees.hourly.time.indexOf(
@@ -221,6 +258,8 @@ function tuilePression(actuel) {
   $("pressionSous").textContent = texte;
   dessinerJauge(actuel.pressure_msl);
 }
+
+// Visibilité météo
 function tuileVisibilite(actuel) {
   const km = actuel.visibility / 1000;
   let texte;
@@ -231,11 +270,15 @@ function tuileVisibilite(actuel) {
   $("visiSous").textContent = texte;
   $("visiValeur").textContent = virgule(km, 2) + " km";
 }
+
+// Précipitations
 function tuilePluie(jours) {
   $("pluieSous").textContent =
     "Risque de pluie : " + jours.precipitation_probability_max[0] + " %";
   $("pluieValeur").textContent = virgule(jours.precipitation_sum[0], 1) + " mm";
 }
+
+// Qualité air
 function tuileAir() {
   if (air == null) {
     $("airSous").textContent = "Données non disponibles";
@@ -269,6 +312,7 @@ function tuileAir() {
   $("airBarre").style.width = (Math.min(indice, 120) / 120) * 100 + "%";
   $("airBarre").style.background = couleur;
 }
+// Alertes météo
 function afficherAlerte() {
   const actuel = donnees.current;
   let texte = "";
@@ -282,6 +326,8 @@ function afficherAlerte() {
   else if (actuel.temperature_2m <= 0) texte = "⚠️ Risque de gel";
   $("alerte").textContent = texte;
 }
+
+// Dessin boussole
 function dessinerBoussole(degres, vitesse) {
   const directions = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
   const nom = directions[Math.round(degres / 45) % 8];
@@ -304,6 +350,8 @@ function dessinerBoussole(degres, vitesse) {
   dessin += '<text x="100" y="142" font-size="14">km/h</text></svg>';
   $("boussole").innerHTML = dessin;
 }
+
+// Dessin jauge
 function dessinerJauge(pression) {
   const tour = 2 * Math.PI * 70;
   let part = (pression - 960) / 100;
@@ -325,6 +373,8 @@ function dessinerJauge(pression) {
   dessin += '<text x="100" y="128" font-size="14">mbar</text></svg>';
   $("jauge").innerHTML = dessin;
 }
+
+// Graphique températures
 function dessinerGraphique() {
   const h = donnees.hourly;
   const debut = h.time.indexOf(donnees.current.time.slice(0, 13) + ":00");
@@ -378,6 +428,8 @@ function dessinerGraphique() {
   dessin += textes + "</svg>";
   $("graphique").innerHTML = dessin;
 }
+
+// Horaires horaires
 function afficherHoraires() {
   const h = donnees.hourly;
   const debut = h.time.indexOf(donnees.current.time.slice(0, 13) + ":00");
@@ -400,6 +452,8 @@ function afficherHoraires() {
   }
   $("horaires").innerHTML = html;
 }
+
+// Prévisions quotidiennes
 function afficherJours() {
   const d = donnees.daily;
   let html = "";
@@ -430,6 +484,8 @@ function afficherJours() {
   }
   $("jours").innerHTML = html;
 }
+
+// Changement fond
 function changerFond(theme) {
   for (let i = 0; i < THEMES.length; i++)
     document.body.classList.remove(THEMES[i]);
@@ -450,6 +506,8 @@ function changerFond(theme) {
     $("particules").appendChild(p);
   }
 }
+
+// Liste des villes
 function afficherVilles() {
   $("villes").innerHTML = "";
   for (let i = 0; i < villes.length; i++) {
@@ -469,6 +527,8 @@ function afficherVilles() {
     $("villes").appendChild(pilule);
   }
 }
+
+// Sélection ville
 function choisirVille(i) {
   if (!villes[i]) return;
   courante = i;
@@ -476,6 +536,8 @@ function choisirVille(i) {
   afficherVilles();
   chargerMeteo();
 }
+
+// Suppression ville
 function supprimerVille(i) {
   villes.splice(i, 1);
   courante = 0;
@@ -502,6 +564,8 @@ function supprimerVille(i) {
     $("airBarre").style.width = "0%";
   }
 }
+
+// Chargement météo
 async function chargerMeteo() {
   const ville = villes[courante];
   if (!ville) return;
@@ -532,6 +596,8 @@ async function chargerMeteo() {
     console.error(erreur);
   }
 }
+
+// Chargement qualité air
 async function chargerAir() {
   const ville = villes[courante];
   if (!ville) return;
@@ -555,6 +621,8 @@ async function chargerAir() {
   }
   if (villes[courante] === ville) tuileAir();
 }
+
+// Recherche ville
 async function ajouterVille() {
   const nom = $("champ").value.trim();
   if (nom == "") return;
@@ -578,6 +646,8 @@ async function ajouterVille() {
     $("message").textContent = "Erreur : " + erreur.message;
   }
 }
+
+// Ajout ville
 function ajouterEtAfficher(nom, lat, lon) {
   const ville = { nom, lat, lon };
   let place = villes.findIndex((v) => v.nom.toLowerCase() == nom.toLowerCase());
@@ -587,6 +657,8 @@ function ajouterEtAfficher(nom, lat, lon) {
   } else villes[place] = ville;
   choisirVille(place);
 }
+
+// Géolocalisation
 function utiliserPosition() {
   if (!navigator.geolocation) {
     $("message").textContent =
@@ -596,6 +668,8 @@ function utiliserPosition() {
   $("message").textContent = "Localisation en cours…";
   navigator.geolocation.getCurrentPosition(positionTrouvee, positionRefusee);
 }
+
+// Position trouvée
 async function positionTrouvee(position) {
   const lat = position.coords.latitude,
     lon = position.coords.longitude;
@@ -616,25 +690,39 @@ async function positionTrouvee(position) {
   ajouterEtAfficher(nom, lat, lon);
   $("message").textContent = "";
 }
+
+// Position refusée
 function positionRefusee(erreur) {
   if (erreur.code == 1)
     $("message").textContent =
       "Localisation refusée. Autorisez-la dans le navigateur ou cherchez une ville.";
   else $("message").textContent = "Position introuvable. Cherchez une ville.";
 }
+
+// Bouton ajout
 $("btnAjouter").onclick = ajouterVille;
+
+// Bouton position
 $("btnPosition").onclick = utiliserPosition;
+
+// Recherche clavier
 $("champ").onkeydown = function (evenement) {
   if (evenement.key == "Enter") ajouterVille();
 };
+
+// Changement unité
 $("btnUnite").onclick = function () {
   fahrenheit = !fahrenheit;
   $("btnUnite").textContent = fahrenheit ? "°F" : "°C";
   afficherMeteo();
 };
+
+// Initialisation
 afficherVilles();
 if (villes.length > 0) chargerMeteo();
 else utiliserPosition();
+
+// Actualisation automatique
 setInterval(function () {
   if (donnees != null && villes.length > 0) chargerMeteo();
 }, 10 * 60 * 1000);
